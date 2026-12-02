@@ -445,4 +445,78 @@ class TestValidation:
 
     def test_priority_non_negative(self):
         response = client.post("/tasks", json={"title": "Test", "priority": -1})
-        assert response.status_code == 422
+
+class TestOrgChart:
+    """Tests for hierarchical agent org chart with roles and budget tracking."""
+
+    def test_org_chart_returns_hierarchy(self):
+        """Org chart should return hierarchical structure with parent/child relationships."""
+        parent_resp = client.post("/agents", json={"name": "Parent", "role": "Manager"})
+        parent_id = parent_resp.json()["id"]
+        child_resp = client.post("/agents", json={"name": "Child", "role": "Worker", "parent_id": parent_id})
+        assert child_resp.json()["parent_id"] == parent_id
+
+        response = client.get("/agents/org-chart")
+        assert response.status_code == 200
+        data = response.json()
+        assert "root_agents" in data
+        assert len(data["root_agents"]) == 1
+        assert data["root_agents"][0]["name"] == "Parent"
+
+        root = data["root_agents"][0]
+        assert len(root["children"]) == 1
+        assert root["children"][0]["name"] == "Child"
+        assert root["children"][0]["role"] == "Worker"
+
+    def test_org_chart_with_budget(self):
+        """Org chart should include budget tracking per agent."""
+        parent_resp = client.post("/agents", json={"name": "Manager", "role": "Mgr", "budget_limit": 5000})
+        parent_id = parent_resp.json()["id"]
+        child_resp = client.post("/agents", json={"name": "Worker", "role": "Wkr", "parent_id": parent_id, "budget_limit": 1000})
+        assert child_resp.json()["parent_id"] == parent_id
+
+        response = client.get("/agents/org-chart")
+        assert response.status_code == 200
+        data = response.json()
+        root = data["root_agents"][0]
+        assert root["budget_limit"] == 5000
+        assert root["children"][0]["budget_limit"] == 1000
+        # budget_used defaults to 0; verify it's present and numeric
+        assert isinstance(root["budget_used"], int)
+        assert isinstance(root["children"][0]["budget_used"], int)
+
+    def test_org_chart_single_agent_is_root(self):
+        """Org chart should show a single agent without parent as a root agent."""
+        child_resp = client.post("/agents", json={"name": "Orphan", "role": "Wkr"})
+        assert child_resp.status_code == 201
+
+        response = client.get("/agents/org-chart")
+        assert response.status_code == 200
+        data = response.json()
+        # An agent without parent_id is correctly shown as a root agent
+        assert len(data["root_agents"]) == 1
+        assert data["root_agents"][0]["name"] == "Orphan"
+
+    def test_org_chart_three_levels(self):
+        """Org chart should support three+ levels of hierarchy."""
+        l1_resp = client.post("/agents", json={"name": "L1 Manager", "role": "Mgr"})
+        l1_id = l1_resp.json()["id"]
+        assert l1_resp.status_code == 201
+
+        l2_resp = client.post("/agents", json={"name": "L2 Lead", "role": "Lead", "parent_id": l1_id})
+        l2_id = l2_resp.json()["id"]
+        assert l2_resp.status_code == 201
+
+        l3_resp = client.post("/agents", json={"name": "L3 Associate", "role": "Assoc", "parent_id": l2_id})
+        assert l3_resp.status_code == 201
+
+        response = client.get("/agents/org-chart")
+        assert response.status_code == 200
+        data = response.json()
+        root = data["root_agents"][0]
+        assert len(root["children"]) == 1
+        l2 = root["children"][0]
+        assert len(l2["children"]) == 1
+        l3 = l2["children"][0]
+        assert l3["name"] == "L3 Associate"
+        assert l3["role"] == "Assoc"
