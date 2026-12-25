@@ -520,3 +520,33 @@ class TestOrgChart:
         l3 = l2["children"][0]
         assert l3["name"] == "L3 Associate"
         assert l3["role"] == "Assoc"
+    def test_reject_task(self):
+        """Org chart task rejection should send task back to PENDING."""
+        # Create a parent agent (root) and a child agent
+        parent_resp = client.post("/agents", json={"name": "Manager", "role": "Mgr"})
+        parent_id = parent_resp.json()["id"]
+        child_resp = client.post("/agents", json={
+            "name": "Worker",
+            "role": "Wkr",
+            "parent_id": parent_id
+        })
+        assert child_resp.status_code == 201
+        
+        # Create a task
+        task_resp = client.post("/tasks", json={"title": "Test Task"})
+        assert task_resp.status_code == 201
+        task_id = task_resp.json()["id"]
+        
+        # Assign task to child agent via the assign endpoint (child has parent, so status becomes in_review)
+        assign_resp = client.post("/tasks/" + str(task_id) + "/assign/" + str(child_resp.json()["id"]))
+        assert assign_resp.status_code == 200
+        assert assign_resp.json()["status"] == "in_review"
+        
+        # Reject the task as the parent
+        reject_resp = client.post("/tasks/" + str(task_id) + "/reject")
+        assert reject_resp.status_code == 200
+        assert reject_resp.json()["status"] == "pending"
+        assert reject_resp.json()["completed_at"] is None
+        assert reject_resp.json()["status"] == "pending"
+        assert reject_resp.json()["completed_at"] is None
+

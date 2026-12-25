@@ -1,10 +1,22 @@
 # Changelog
 
+## 1.9.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.8.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
 
-## 1.7.0 — work-in-progress checkpoint
+
+## [1.8.1] - 2026-12-25
+
+### Added
+- POST /tasks/{task_id}/reject endpoint for parent agents to reject tasks in in_review status
+- test_reject_task test covering the task rejection flow
+
+### Changed
+- org-chart-governance feature finalized with complete approval/rejection cycle## 1.7.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
 
