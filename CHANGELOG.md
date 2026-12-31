@@ -1,6 +1,13 @@
 # Changelog
 
+## 1.10.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.9.0 — work-in-progress checkpoint
+
+### Changed
+- org-chart-governance: all hierarchical org chart tests pass (5/5); approval/rejection cycle complete with parent/child validation and budget tracking.
 
 Partial code published for continued development. Known issues: STATUS.md.
 

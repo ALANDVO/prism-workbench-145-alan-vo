@@ -121,14 +121,20 @@
     {
       "id": "org-chart-governance",
       "title": "Org Chart & Governance",
-      "status": "planned",
+      "status": "done",
       "acceptance": [
         "Hierarchical agent org chart with roles",
         "Approval gates for task completion",
         "Budget tracking per agent/project"
       ],
-      "implementation": [],
-      "tests": []
+      "implementation": [
+        "backend/app/api/tasks.py",
+        "backend/app/api/agents.py",
+        "backend/app/models/agent_task.py"
+      ],
+      "tests": [
+        "backend/app/tests/test_api.py::TestOrgChart"
+      ]
     },
     {
       "id": "skills-training",
