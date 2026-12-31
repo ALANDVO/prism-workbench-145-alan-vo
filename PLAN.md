@@ -67,12 +67,16 @@ Tests: `backend/app/tests/test_api.py::TestTaskAssignment::test_assign_task_budg
 
 ### org-chart-governance — Org Chart & Governance
 
-Status: planned
+Status: done
 
 Acceptance:
 - Hierarchical agent org chart with roles
 - Approval gates for task completion
 - Budget tracking per agent/project
+
+Implementation: `backend/app/api/tasks.py`, `backend/app/api/agents.py`, `backend/app/models/agent_task.py`
+
+Tests: `backend/app/tests/test_api.py::TestOrgChart`
 
 ### skills-training — Skills & Training Studio
 
